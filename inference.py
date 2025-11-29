@@ -7,16 +7,20 @@ import numpy as np
 # Load model + tokenizer
 # -----------------------------------------------------------
 
-MODEL_DIR = "./legal_clause_model"   # change if yours is different
+MODEL_DIR = "ata243y/legal-clause-bert"   # change if yours is different
 
 tokenizer = AutoTokenizer.from_pretrained(MODEL_DIR)
 model = AutoModelForSequenceClassification.from_pretrained(MODEL_DIR)
 
-# Use MPS if available (Apple Silicon), else CPU
-if torch.backends.mps.is_available():
+if torch.cuda.is_available():
+    device = torch.device("cuda")
+    print("Using CUDA GPU")
+elif torch.backends.mps.is_available():
     device = torch.device("mps")
+    print("Using Apple MPS")
 else:
     device = torch.device("cpu")
+    print("Using CPU")
 
 model.to(device)
 model.eval()
