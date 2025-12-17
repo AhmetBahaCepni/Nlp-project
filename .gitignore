@@ -2,3 +2,5 @@
 ./clauses_flat.csv
 ./master_clauses.csv
 /legal_clause_model
+.venv
+.venv2

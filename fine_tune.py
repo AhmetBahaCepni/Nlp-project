@@ -11,6 +11,7 @@ from transformers import (
     AutoModelForSequenceClassification,
     TrainingArguments,
     Trainer,
+    EarlyStoppingCallback,
 )
 
 
@@ -72,11 +73,16 @@ def tokenize_datasets(train_df, val_df, model_name, max_length=256):
     return tokenizer, train_ds, val_ds
 
 
-def compute_metrics(eval_preds):
+def compute_metrics(eval_pred):
     """
     Metrics for evaluation: accuracy + macro F1.
+    Compatible with transformers 4.40+ EvalPrediction object.
     """
-    logits, labels = eval_preds
+    logits = eval_pred.predictions
+    # Some models return a tuple (logits, ...)
+    if isinstance(logits, tuple):
+        logits = logits[0]
+    labels = eval_pred.label_ids
     preds = logits.argmax(axis=-1)
 
     acc = accuracy_score(labels, preds)
@@ -111,7 +117,7 @@ def main():
     parser.add_argument(
         "--epochs",
         type=int,
-        default=2,
+        default=5,
         help="Number of training epochs.",
     )
     parser.add_argument(
@@ -153,8 +159,19 @@ def main():
         per_device_eval_batch_size=args.batch_size,
         num_train_epochs=args.epochs,
         weight_decay=0.01,
-        logging_steps=50,
-        save_steps=500,
+        # Evaluate and save at the end of each epoch
+        evaluation_strategy="epoch",
+        save_strategy="epoch",
+        logging_strategy="epoch",
+        # Track best checkpoint by macro F1 and keep it loaded at end
+        load_best_model_at_end=True,
+        metric_for_best_model="f1_macro",
+        greater_is_better=True,
+        # Optional: limit total checkpoints
+        save_total_limit=2,
+        seed=42,
+        fp16=True, # Improved speed on GPU
+        warmup_ratio=0.1,
     )
 
     print("[+] Starting training ...")
@@ -165,6 +182,7 @@ def main():
         eval_dataset=val_ds,
         tokenizer=tokenizer,
         compute_metrics=compute_metrics,
+        callbacks=[EarlyStoppingCallback(early_stopping_patience=2)]
     )
 
     trainer.train()
