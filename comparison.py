@@ -12,33 +12,47 @@ import inference
 def analyze_document(filepath):
     """
     Parses a document and predicts labels for each segment.
+    Uses dual-pass inference for PDFs for better accuracy.
     Returns a list of dicts: {'text': ..., 'label': ..., 'confidence': ...}
     """
-    print(f"Analyzing {filepath}...")
-    full_text = parser.load_document(filepath)
-    segments = parser.segment_text(full_text)
+    ext = os.path.splitext(filepath)[1].lower()
     
-    analyzed_data = []
-    
-    for seg in segments:
-        # We might want to skip very short segments or numbers
-        if len(seg) < 20: 
-            # likely noise or header
-            continue
+    if ext == ".pdf":
+        print(f"Analyzing PDF {filepath} with Dual-Pass Inference...")
+        # Use our robust dual-pass logic
+        results = inference.dual_pass_inference(filepath)
+        # Standardize keys
+        # inference returns: {'page':..., 'label':..., 'confidence':..., 'text':...}
+        standardized = []
+        for r in results:
+            standardized.append({
+                "text": r["text"],
+                "label": r["label"],
+                "confidence": r["confidence"],
+                "page": r["page"]
+            })
+        return standardized
+        
+    else:
+        # Fallback for TXT/DOCX
+        print(f"Analyzing {filepath} (Legacy Mode)...")
+        full_text = parser.load_document(filepath)
+        segments = parser.segment_text(full_text)
+        
+        analyzed_data = []
+        
+        for seg in segments:
+            if len(seg) < 20: 
+                continue
+                
+            pred = inference.predict_clause(seg)
+            analyzed_data.append({
+                "text": seg,
+                "label": pred["label"],
+                "confidence": pred["confidence"]
+            })
             
-        pred = inference.predict_clause(seg)
-        label = pred["label"]
-        confidence = pred["confidence"]
-        
-        # Keep it if it has a meaningful label OR if we want to show everything.
-        # Let's keep everything but flag 'no_label'
-        analyzed_data.append({
-            "text": seg,
-            "label": label,
-            "confidence": confidence
-        })
-        
-    return analyzed_data
+        return analyzed_data
 
 def compare_documents(file_a, file_b):
     """
@@ -87,6 +101,19 @@ def compare_documents(file_a, file_b):
     for lbl in common_labels:
         report["details"][lbl] = {
             "doc_a": clauses_a[lbl],
+            "doc_b": clauses_b[lbl]
+        }
+    
+    # Add unique labels to details so frontend can access them
+    for lbl in unique_a:
+        report["details"][lbl] = {
+            "doc_a": clauses_a[lbl],
+            "doc_b": []
+        }
+    
+    for lbl in unique_b:
+        report["details"][lbl] = {
+            "doc_a": [],
             "doc_b": clauses_b[lbl]
         }
         

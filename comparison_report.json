@@ -1,0 +1,57 @@
+{
+  "summary": {
+    "total_clauses_a": 5,
+    "total_clauses_b": 5,
+    "unique_labels_a": [],
+    "unique_labels_b": [],
+    "common_labels": [
+      "Expiration Date",
+      "Parties",
+      "Termination For Convenience",
+      "Cap On Liability",
+      "Governing Law"
+    ]
+  },
+  "details": {
+    "Expiration Date": {
+      "doc_a": [
+        "the prior written consent of the Disclosing Party. 3. TERM AND TERMINATION This Agreement shall commence on the Effective Date and continue for a period of one (1) year."
+      ],
+      "doc_b": [
+        "the prior written consent of the Disclosing Party. 3. TERM AND TERMINATION This Agreement shall commence on the Effective Date and continue for a period of two (2) years."
+      ]
+    },
+    "Parties": {
+      "doc_a": [
+        "SOFTWARE SERVICES AGREEMENT This Agreement is entered into by and between TechSolutions Inc. ('Provider') and GlobalCorp ('Client')."
+      ],
+      "doc_b": [
+        "SOFTWARE SERVICES AGREEMENT (MODIFIED) This Agreement is entered into by and between TechSolutions Inc. ('Provider') and GlobalCorp ('Client')."
+      ]
+    },
+    "Termination For Convenience": {
+      "doc_a": [
+        "Either party may terminate this Agreement for convenience upon thirty (30) days written notice. Upon termination, Client shall pay Provider for all services rendered up to the date of termination. 4. GOVERNING LAW"
+      ],
+      "doc_b": [
+        "Either party may terminate this Agreement for convenience upon sixty (60) days written notice. Upon termination, Client shall pay Provider for all services rendered up to the date of termination. 4. GOVERNING LAW"
+      ]
+    },
+    "Cap On Liability": {
+      "doc_a": [
+        "The total liability of Provider under this Agreement shall not exceed the amount paid by Client. IN WITNESS WHEREOF, the parties have executed this Agreement as of the date first above written. "
+      ],
+      "doc_b": [
+        "In no event shall either party be liable for any indirect, incidental, special or consequential damages. The total liability of Provider under this Agreement shall not exceed $1,000,000. IN WITNESS WHEREOF, the parties have executed this Agreement as of the date first above written."
+      ]
+    },
+    "Governing Law": {
+      "doc_a": [
+        "4. GOVERNING LAW This Agreement shall be governed by and construed in accordance with the laws of the State of New York, without regard to its conflict of laws principles."
+      ],
+      "doc_b": [
+        "4. GOVERNING LAW This Agreement shall be governed by and construed in accordance with the laws of the State of California, without regard to its conflict of laws principles."
+      ]
+    }
+  }
+}
